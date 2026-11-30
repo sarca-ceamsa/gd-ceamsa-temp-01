@@ -1,0 +1,16 @@
+{
+  "VAR1": {
+    "description": "Descripción de la variable 1 (ej: Temperatura entrada)",
+    "mode": "history",
+    "window": 30
+  },
+  "VAR2": {
+    "description": "Descripción de la variable 2 (ej: Caudal)",
+    "mode": "history",
+    "window": 30
+  },
+  "VAR3": {
+    "description": "Descripción de la variable 3 (ej: Presión)",
+    "mode": "latest"
+  }
+}

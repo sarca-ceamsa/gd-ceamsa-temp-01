@@ -1,0 +1,431 @@
+{
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 2,
+          "unit": "celsius"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS \"time\",\n  value AS \"Real\"\nFROM opcua_data\nWHERE node_id = '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC'\n  AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\nORDER BY timestamp DESC\nLIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Último Valor Real (TT075)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
+          },
+          "decimals": 2,
+          "noValue": "Sin predicciones aún",
+          "unit": "celsius"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  timestamp AS \"time\",\n  value AS \"Predicho\"\nFROM (\n  SELECT timestamp, value FROM predicted_data\n  WHERE node_id IN ('ML_TEMP_TT075_PRED', '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC')\n    AND $__timeFilter(timestamp)\n  UNION ALL\n  SELECT CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS timestamp, value FROM opcua_data\n  WHERE node_id = 'ML_TEMP_TT075_PRED'\n    AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n) AS pred\nORDER BY timestamp DESC\nLIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Último Valor Predicho (TT075)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "--",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "unit": "celsius"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  ABS(r.val - p.val) AS \"Error Actual\"\nFROM (\n  SELECT DATE_FORMAT(CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC'), '%Y-%m-%d %H:%i:00') AS ts_min, AVG(value) AS val\n  FROM opcua_data\n  WHERE node_id = '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  GROUP BY ts_min\n  ORDER BY ts_min DESC\n  LIMIT 1\n) r\nINNER JOIN (\n  SELECT DATE_FORMAT(timestamp, '%Y-%m-%d %H:%i:00') AS ts_min, AVG(value) AS val\n  FROM (\n    SELECT timestamp, value FROM predicted_data\n    WHERE node_id IN ('ML_TEMP_TT075_PRED', '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC') AND $__timeFilter(timestamp)\n    UNION ALL\n    SELECT CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS timestamp, value FROM opcua_data\n    WHERE node_id = 'ML_TEMP_TT075_PRED' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  ) t\n  GROUP BY ts_min\n) p ON r.ts_min = p.ts_min",
+          "refId": "A"
+        }
+      ],
+      "title": "Error Absoluto Actual",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "--",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "unit": "celsius"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  AVG(ABS(r.val - p.val)) AS \"MAE\"\nFROM (\n  SELECT DATE_FORMAT(CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC'), '%Y-%m-%d %H:%i:00') AS ts_min, AVG(value) AS val\n  FROM opcua_data\n  WHERE node_id = '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  GROUP BY ts_min\n) r\nINNER JOIN (\n  SELECT DATE_FORMAT(timestamp, '%Y-%m-%d %H:%i:00') AS ts_min, AVG(value) AS val\n  FROM (\n    SELECT timestamp, value FROM predicted_data\n    WHERE node_id IN ('ML_TEMP_TT075_PRED', '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC') AND $__timeFilter(timestamp)\n    UNION ALL\n    SELECT CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS timestamp, value FROM opcua_data\n    WHERE node_id = 'ML_TEMP_TT075_PRED' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  ) t\n  GROUP BY ts_min\n) p ON r.ts_min = p.ts_min",
+          "refId": "A"
+        }
+      ],
+      "title": "MAE en Ventana",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "decimals": 2,
+          "unit": "celsius"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Valor Real (TT075)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Valor Predicho (TT075)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    6,
+                    4
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS \"time\",\n  value AS \"Valor Real (TT075)\"\nFROM opcua_data\nWHERE node_id = '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC'\n  AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\nORDER BY timestamp ASC",
+          "refId": "A"
+        },
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  timestamp AS \"time\",\n  value AS \"Valor Predicho (TT075)\"\nFROM (\n  SELECT timestamp, value FROM predicted_data\n  WHERE node_id IN ('ML_TEMP_TT075_PRED', '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC')\n    AND $__timeFilter(timestamp)\n  UNION ALL\n  SELECT CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS timestamp, value FROM opcua_data\n  WHERE node_id = 'ML_TEMP_TT075_PRED'\n    AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n) AS pred\nORDER BY timestamp ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Comparativa: Valor Real (Medido) vs Valor Predicho (TT075)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2
+          },
+          "decimals": 2,
+          "unit": "celsius"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  r.ts AS \"time\",\n  (r.val - p.val) AS \"Error (Real - Predicho)\",\n  ABS(r.val - p.val) AS \"Error Absoluto\"\nFROM (\n  SELECT DATE_FORMAT(CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC'), '%Y-%m-%d %H:%i:00') AS ts_min,\n         MAX(CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC')) AS ts,\n         AVG(value) AS val\n  FROM opcua_data\n  WHERE node_id = '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  GROUP BY ts_min\n) r\nINNER JOIN (\n  SELECT DATE_FORMAT(timestamp, '%Y-%m-%d %H:%i:00') AS ts_min, AVG(value) AS val\n  FROM (\n    SELECT timestamp, value FROM predicted_data\n    WHERE node_id IN ('ML_TEMP_TT075_PRED', '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC') AND $__timeFilter(timestamp)\n    UNION ALL\n    SELECT CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS timestamp, value FROM opcua_data\n    WHERE node_id = 'ML_TEMP_TT075_PRED' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  ) t\n  GROUP BY ts_min\n) p ON r.ts_min = p.ts_min\nORDER BY r.ts ASC",
+          "refId": "A"
+        }
+      ],
+      "title": "Error de Predicción (Real - Predicho)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "dfd4g5k5s3v28d"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "id": 7,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "dataset": "platgdia_ceamsa",
+          "datasource": {
+            "type": "mysql",
+            "uid": "dfd4g5k5s3v28d"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  r.ts AS \"Hora\",\n  ROUND(r.val, 2) AS \"Valor Real (°C)\",\n  ROUND(p.val, 2) AS \"Valor Predicho (°C)\",\n  ROUND(ABS(r.val - p.val), 2) AS \"Error Abs (°C)\"\nFROM (\n  SELECT DATE_FORMAT(CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC'), '%Y-%m-%d %H:%i:00') AS ts_min,\n         MAX(CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC')) AS ts,\n         AVG(value) AS val\n  FROM opcua_data\n  WHERE node_id = '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  GROUP BY ts_min\n) r\nLEFT JOIN (\n  SELECT DATE_FORMAT(timestamp, '%Y-%m-%d %H:%i:00') AS ts_min, AVG(value) AS val\n  FROM (\n    SELECT timestamp, value FROM predicted_data\n    WHERE node_id IN ('ML_TEMP_TT075_PRED', '3_TT075_Temperatura_Agua_Dispersión_Cáscara_ºC') AND $__timeFilter(timestamp)\n    UNION ALL\n    SELECT CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') AS timestamp, value FROM opcua_data\n    WHERE node_id = 'ML_TEMP_TT075_PRED' AND CONVERT_TZ(timestamp, 'Europe/Madrid', 'UTC') BETWEEN FROM_UNIXTIME($__unixEpochFrom()) AND FROM_UNIXTIME($__unixEpochTo())\n  ) t\n  GROUP BY ts_min\n) p ON r.ts_min = p.ts_min\nORDER BY r.ts DESC\nLIMIT 50",
+          "refId": "A"
+        }
+      ],
+      "title": "Últimos Registros Comparados",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 42,
+  "tags": [
+    "ml",
+    "temperatura",
+    "comparativa"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Comparativa Real vs Predicho - Temperatura",
+  "uid": "comparativa-real-predicho",
+  "version": 5
+}

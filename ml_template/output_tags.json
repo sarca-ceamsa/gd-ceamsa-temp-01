@@ -1,0 +1,4 @@
+{
+  "ML_NOMBRE_SALIDA_1": "Descripción del resultado 1 (ej: Predicción de temperatura)",
+  "ML_NOMBRE_SALIDA_2": "Descripción del resultado 2 (ej: Acción de control)"
+}

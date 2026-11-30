@@ -1,0 +1,27 @@
+{
+  "inputs": [
+    "3_FT385_Caudal_Agua_Dispersion_L_h",
+    "3_LT051_Nivel_TK005_Dilucion_Cascara_L",
+    "3_LT390_Nivel_Tanque_3_TK390_Agua_Recogida_Lavado_",
+    "3_P051_Velocidad_Salida_TK005_Dispersion_Hz",
+    "3_P390_Velocidad_Agua_Cocciones_Hz",
+    "3_P395_Velocidad_Bomba_Env\u00edo_Agua_3_TK390_a_3_TK24",
+    "3_PT535_Presi\u00f3n_Agua_Caliente_Lavados_3_FN460_FN47",
+    "3_TT391_Temperatura_TK390_Agua_Recogida_Lavado_Tel",
+    "3_TT503_Temperatura_3_TK503_Agua_Caliente_\u00baC",
+    "C1_P075_Velocidad_Agua_Calentamiento_Intercambiado",
+    "Caudal_3_FT535_Caudal_agua_caliente_entrada_filtro",
+    "Presi\u00f3n_C3_PT000_Colector_general_de_vapor",
+    "Temperatura_Entrada_Agua_Caliente_Intercambiadores"
+  ],
+  "output": "3_TT075_Temperatura_Agua_Dispersi\u00f3n_C\u00e1scara_\u00baC",
+  "algorithm": "transformer",
+  "is_classification": false,
+  "metrics": {
+    "mae": 0.2150191782477416,
+    "mape": 0.0,
+    "loss": 0.2150191782477416,
+    "accuracy": 99.71053139343633
+  },
+  "lstm_steps": 10
+}

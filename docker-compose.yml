@@ -1,0 +1,118 @@
+services:
+  mariadb:
+    image: sarcaceamsa/platgdia-ceamsa-mariadb:latest
+    container_name: mariadb
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: admin
+      MARIADB_DATABASE: platgdia_ceamsa
+      MARIADB_USER: ceamsa_user
+      MARIADB_PASSWORD: admin
+    restart: always
+    networks:
+      - backend
+
+  tag_configurator:
+    image: sarcaceamsa/platgdia-ceamsa-tag-configurator:latest
+    container_name: tag_configurator
+    ports:
+      - "9000:9000"
+    environment:
+      DB_HOST: mariadb
+      DB_USER: ceamsa_user
+      DB_PASSWORD: admin
+      DB_NAME: platgdia_ceamsa
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+    networks:
+      - backend
+
+  collector_api:
+    image: sarcaceamsa/platgdia-ceamsa-api-collector:latest
+    container_name: collector_api
+    environment:
+      API_BASE_URL: http://192.168.100.246/MAVAL.PPAONLINE.API
+      API_NUM_STEPS: UnMinuto
+      TAGS_URL: http://tag_configurator:9000/Tags.json
+      STORAGE_API_URL: http://api:8000
+      SCAN_INTERVAL: "60"
+      LOOKBACK_SEC: "300"
+      DB_HOST: mariadb
+      DB_USER: ceamsa_user
+      DB_PASSWORD: admin
+      DB_NAME: platgdia_ceamsa
+    depends_on:
+      - mariadb
+      - tag_configurator
+    restart: unless-stopped
+    networks:
+      - backend
+
+  api:
+    image: sarcaceamsa/platgdia-ceamsa-api:latest
+    container_name: api
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: mariadb
+      DB_USER: ceamsa_user
+      DB_PASSWORD: admin
+      DB_NAME: platgdia_ceamsa
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+    networks:
+      - backend
+
+  ml_template:
+    image: sarcaceamsa/platgdia-ceamsa-mcp_ml_central:latest
+    container_name: ml_template
+    ports:
+      - "5000:5000"
+      - "9600:9600"
+    environment:
+      API_URL: http://api:8000
+      ML_MAPPING_URL: http://tag_configurator:9000/Tags.json
+      COLLECTOR_URL: http://collector_api:7700
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_USER: ceamsa_user
+      DB_PASSWORD: admin
+      DB_NAME: platgdia_ceamsa
+    depends_on:
+      - mariadb
+      - api
+      - tag_configurator
+    volumes:
+      - ./ml_models:/app/src/ml/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks:
+      - backend
+
+  grafana:
+    image: sarcaceamsa/platgdia-ceamsa-grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      DB_PASSWORD: admin
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
