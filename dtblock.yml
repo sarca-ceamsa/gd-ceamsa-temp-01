@@ -1,0 +1,58 @@
+id: dtblock-ceamsa-temperatura-iot
+name: Digital Twin Temperatura ML - CEAMSA
+version: 1.0.0
+partner: CEAMSA
+digital_twin_id: gd-ceamsa-temp-01
+category: Procesamiento
+type: predictivo
+description: >
+  Pipeline completo de ingesta IoT, almacenamiento en MariaDB, inferencia predictiva
+  mediante arquitectura Transformer con aceleración CUDA y visualización en Grafana
+  para la temperatura del agua de dispersión de cáscara (3_TT075).
+repository: https://github.com/sarca-ceamsa/dtblock-ceamsa-temperatura-iot
+
+services:
+  - name: mariadb
+    image: sarcaceamsa/platgdia-ceamsa-mariadb:1.0.0
+    ports: [3306]
+  - name: tag_configurator
+    image: sarcaceamsa/platgdia-ceamsa-tag-configurator:1.0.0
+    ports: [9000]
+  - name: collector_api
+    image: sarcaceamsa/platgdia-ceamsa-api-collector:1.0.0
+    ports: [7700]
+  - name: api
+    image: sarcaceamsa/platgdia-ceamsa-api:1.0.0
+    ports: [8000]
+  - name: ml_template
+    image: sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.0
+    ports: [5000, 9600]
+  - name: grafana
+    image: sarcaceamsa/platgdia-ceamsa-grafana:1.0.0
+    ports: [3000]
+
+interfaces:
+  rest:
+    openapi: docs/openapi.yaml
+  schemas:
+    - docs/schemas/tags.schema.json
+
+dependencies:
+  runtime:
+    - docker >= 24.0
+    - docker-compose >= 2.20
+  hardware:
+    - nvidia-gpu (CUDA)
+  external:
+    - MAVAL.PPAONLINE.API
+
+configuration:
+  env_file: .env.example
+  required_variables:
+    - MARIADB_ROOT_PASSWORD
+    - MARIADB_DATABASE
+    - MARIADB_USER
+    - MARIADB_PASSWORD
+    - API_BASE_URL
+    - GF_SECURITY_ADMIN_USER
+    - GF_SECURITY_ADMIN_PASSWORD

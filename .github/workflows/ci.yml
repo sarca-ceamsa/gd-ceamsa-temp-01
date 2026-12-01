@@ -1,0 +1,40 @@
+name: DTBlock CI Validation
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required DTBlock files
+        run: |
+          for f in README.md dtblock.yml docker-compose.yml .env.example CHANGELOG.md docs/openapi.yaml; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+
+      - name: Ensure no :latest tag in docker-compose.yml
+        run: |
+          if grep -E 'image:.*:latest\b' docker-compose.yml; then
+            echo "Error: :latest image tag is not allowed in T4.2"
+            exit 1
+          fi
+
+      - name: Validate docker-compose syntax
+        run: docker compose config -q
+
+      - name: Validate JSON files
+        run: |
+          python3 -c '
+          import glob, json
+          for p in glob.glob("**/*.json", recursive=True):
+              with open(p, encoding="utf-8") as f:
+                  json.load(f)
+              print("OK:", p)
+          '
