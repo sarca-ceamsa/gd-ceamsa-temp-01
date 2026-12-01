@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DTBlock CEAMSA Temperatura IoT - Esquema de configuración de tags",
+  "type": "object",
+  "required": ["inputs", "output", "algorithm"],
+  "properties": {
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "output": {
+      "type": "string"
+    },
+    "algorithm": {
+      "type": "string",
+      "enum": ["transformer", "lstm", "mlp"]
+    },
+    "is_classification": {
+      "type": "boolean"
+    },
+    "lstm_steps": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "mae": { "type": "number" },
+        "mape": { "type": "number" },
+        "loss": { "type": "number" },
+        "accuracy": { "type": "number" }
+      }
+    }
+  }
+}

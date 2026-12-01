@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: dtblock-ceamsa-temperatura-iot REST Interfaces
+  version: 1.0.0
+  description: >
+    Especificación de las interfaces REST expuestas por los servicios del
+    DTBlock de temperatura IoT de CEAMSA (gd-ceamsa-temp-01).
+
+servers:
+  - url: http://localhost:9000
+    description: Servicio tag_configurator
+  - url: http://localhost:8000
+    description: Servicio api (persistencia MariaDB)
+  - url: http://localhost:5000
+    description: Servicio ml_template (interfaz web y modelos ML)
+
+paths:
+  /Tags.json:
+    get:
+      summary: Obtener configuración de tags activos
+      description: Devuelve el mapeo de variables de entrada y salida configurado en tag_configurator.
+      responses:
+        "200":
+          description: Descriptor de tags en formato JSON.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /api/models:
+    get:
+      summary: Listar modelos ML disponibles
+      description: Endpoint expuesto por ml_template para consultar los modelos cargados en /app/src/ml/models.
+      responses:
+        "200":
+          description: Lista de modelos disponibles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+
+  /health:
+    get:
+      summary: Estado del servicio API
+      description: Comprobación básica de disponibilidad del servicio de almacenamiento.
+      responses:
+        "200":
+          description: Servicio operativo.

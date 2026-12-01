@@ -51,12 +51,12 @@ El modelo alojado en `ml_models/Digital Twin Temperatura ML/` implementa una arq
 
 ## Interfaces expuestas
 
-- **API REST de datos:** `http://localhost:8000`
-- **Configurador de tags:** `http://localhost:9000/Tags.json`
-- **Servicio de inferencia ML:** `http://localhost:5000`, `http://localhost:9600`
-- **Grafana:** `http://localhost:3000`
+- **API REST de datos (`api`):** `http://localhost:8000`
+- **Configurador de tags (`tag_configurator`):** `http://localhost:9000/Tags.json`
+- **Servicio de inferencia ML (`ml_template`):** `http://localhost:5000`, `http://localhost:9600`
+- **Grafana (`grafana`):** `http://localhost:3000`
 
-La especificación OpenAPI de los endpoints REST y los esquemas JSON de intercambio se incluirán en `docs/`.
+La especificación OpenAPI y el esquema JSON de configuración se encuentran en `docs/openapi.yaml` y `docs/schemas/tags.schema.json`.
 
 ## Variables de entorno
 
@@ -83,6 +83,7 @@ La especificación OpenAPI de los endpoints REST y los esquemas JSON de intercam
 ```bash
 git clone https://github.com/sarca-ceamsa/dtblock-ceamsa-temperatura-iot.git
 cd dtblock-ceamsa-temperatura-iot
+cp .env.example .env
 docker compose up -d
 ```
 
@@ -90,15 +91,18 @@ Una vez iniciados los contenedores, el panel comparativo puede importarse en Gra
 
 ## Contenido del repositorio
 
+- `dtblock.yml`: manifest descriptivo del DTBlock.
 - `docker-compose.yml`: definición de servicios, volúmenes, puertos y red.
+- `.env.example`: plantilla de variables de entorno requeridas.
+- `CHANGELOG.md`: registro de versiones.
+- `docs/`: especificación OpenAPI (`openapi.yaml`) y esquemas JSON (`schemas/tags.schema.json`).
+- `examples/`: archivos de ejemplo y guía rápida de ejecución.
 - `grafana_dashboard_comparativa.json`: definición del dashboard de comparativa real vs. predicción.
 - `tag-config.png`: captura de referencia de configuración de tags.
 - `ml_models/Digital Twin Temperatura ML/`: artefactos del modelo (`config.json`, `model.keras`, `scaler.pkl`, `scaler_y.pkl`).
 - `ml_template/`: plantilla de ejecución (`predictor.py`, `params.json`, `required_tags.json`, `output_tags.json`).
 
-## Puntos pendientes de adecuación a T4.2
+## Puntos pendientes previos a la publicación oficial
 
-- Fijar versiones semánticas explícitas en las imágenes Docker de `docker-compose.yml` (sustituir `:latest`).
-- Externalizar credenciales en `.env.example` y eliminar valores fijos en `docker-compose.yml`.
-- Incorporar `dtblock.yml`, `CHANGELOG.md`, documentación OpenAPI/JSON Schema en `docs/` y casos de uso en `examples/`.
-- Verificar los requisitos de Fase 6 de validación (ejecución con usuario no root, ausencia de secretos en imagen y análisis Trivy sin vulnerabilidades `CRITICAL`/`HIGH`).
+- Etiquetar y publicar las imágenes `sarcaceamsa/platgdia-ceamsa-*` con tag `:1.0.0` en Docker Hub.
+- Verificar los requisitos de Fase 6 de seguridad en los `Dockerfile` (ejecución con usuario no root, ausencia de secretos en imagen y análisis Trivy sin vulnerabilidades `CRITICAL`/`HIGH`).
