@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este DTBlock se documentan en este fichero siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.0.1] - 2026-12-21
+
+### Cambiado
+- Actualizadas todas las imágenes a `:1.0.1` en `docker-compose.yml` y `dtblock.yml`.
+- Añadido `depends_on` con `condition: service_healthy` en `docker-compose.yml`.
+- Añadido fichero `LICENSE` (Propietaria CEAMSA).
+
 ## [1.0.0] - 2026-12-01
 
 ### Añadido
