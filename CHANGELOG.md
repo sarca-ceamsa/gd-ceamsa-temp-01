@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este DTBlock se documentan en este fichero siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.0.2] - 2026-12-22
+
+### Cambiado
+- Actualizada imagen `ml_template` a `sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.2` (`transformers 5.27.1` con 0 CVEs y `wheel`/`urllib3` actualizados).
+
 ## [1.0.1] - 2026-12-21
 
 ### Cambiado
