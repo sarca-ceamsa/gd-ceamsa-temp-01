@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este DTBlock se documentan en este fichero siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.0.3] - 2026-12-22
+
+### Cambiado
+- Actualizada imagen `ml_template` a `sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.3` (`tensorflow/tensorflow:2.21.0-gpu`, `keras 3.16.0`, `numpy>=2.0.0`, `pandas>=2.2.2`, `scikit-learn>=1.5.0`, `xgboost>=2.1.0`).
+
 ## [1.0.2] - 2026-12-22
 
 ### Cambiado
