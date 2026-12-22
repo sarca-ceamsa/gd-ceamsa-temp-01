@@ -78,7 +78,7 @@ services:
       - backend
 
   ml_template:
-    image: sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.1
+    image: sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.2
     container_name: ml_template
     ports:
       - "5000:5000"

@@ -1,6 +1,6 @@
 id: dtblock-ceamsa-temperatura-iot
 name: Digital Twin Temperatura ML - CEAMSA
-version: 1.0.1
+version: 1.0.2
 partner: CEAMSA
 digital_twin_id: gd-ceamsa-temp-01
 category: Procesamiento
@@ -25,7 +25,7 @@ services:
     image: sarcaceamsa/platgdia-ceamsa-api:1.0.1
     ports: [8000]
   - name: ml_template
-    image: sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.1
+    image: sarcaceamsa/platgdia-ceamsa-mcp_ml_central:1.0.2
     ports: [5000, 9600]
   - name: grafana
     image: sarcaceamsa/platgdia-ceamsa-grafana:1.0.1
